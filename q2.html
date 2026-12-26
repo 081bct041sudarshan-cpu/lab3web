@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YOUR_ROLL_NUMBER</title>
+</head>
+<body>
+  <h2>Text &amp; Style Changer</h2>
+
+  <!-- Default Paragraph -->
+  <p id="demoText">Welcome to JavaScript Lab!</p>
+
+  <!-- Input and Buttons -->
+  <input type="text" id="newText" placeholder="New Text">
+  <br><br>
+
+  <button type="button" onclick="changeText()">Change Text</button>
+  <button type="button" onclick="changeColor()">Change Color</button>
+
+  <script>
+    function changeText() {
+      const inputVal = document.getElementById("newText").value;
+      const para = document.getElementById("demoText");
+
+      if (inputVal.trim() !== "") {
+        para.textContent = inputVal;
+      }
+    }
+
+    function changeColor() {
+      const para = document.getElementById("demoText");
+
+      // Toggle between red and black
+      if (para.style.color === "red") {
+        para.style.color = "black";
+      } else {
+        para.style.color = "red";
+      }
+    }
+  </script>
+</body>
+</html>

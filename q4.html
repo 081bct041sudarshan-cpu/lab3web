@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>YOUR_ROLL_NUMBER</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .error { color: red; font-size: 13px; }
+    table { border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #000; padding: 6px 12px; }
+    #clearBtn { display: none; margin-left: 10px; }
+  </style>
+</head>
+<body>
+
+  <h2>Registration Form</h2>
+  <form id="regForm" novalidate>
+    Name: <br>
+    <input type="text" id="name">
+    <span id="nameError" class="error"></span><br><br>
+
+    Email: <br>
+    <input type="email" id="email">
+    <span id="emailError" class="error"></span><br><br>
+
+    Age: <br>
+    <input type="number" id="age">
+    <span id="ageError" class="error"></span><br><br>
+
+    Password: <br>
+    <input type="password" id="password">
+    <span id="passwordError" class="error"></span><br><br>
+
+    <button type="submit">Register</button>
+    <button type="button" id="clearBtn" onclick="clearUsers()">Clear All Users</button>
+    <br><br>
+    <span id="userError" class="error"></span>
+  </form>
+
+  <h2>Registered Users</h2>
+  <p>Total Registered Users: <span id="userCount">0</span></p>
+  <div id="userList"></div>
+
+  <script>
+    // Read users from localStorage and display in table
+    function showUsers() {
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+      let userList = document.getElementById("userList");
+
+      // Update total registered count
+      document.getElementById("userCount").innerText = users.length;
+
+      if (users.length === 0) {
+        userList.innerHTML = "No users registered yet.";
+        return;
+      }
+
+      let html = `
+        <table>
+          <tr>
+            <th>S.N.</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Age</th>
+          </tr>
+      `;
+
+      users.forEach((user, index) => {
+        html += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.age}</td>
+          </tr>
+        `;
+      });
+
+      html += "</table>";
+      userList.innerHTML = html;
+    }
+
+    // Handle form submission
+    document.getElementById("regForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      // Clear old errors and hide Clear button
+      document.getElementById("nameError").innerText = "";
+      document.getElementById("emailError").innerText = "";
+      document.getElementById("ageError").innerText = "";
+      document.getElementById("passwordError").innerText = "";
+      document.getElementById("userError").innerText = "";
+      document.getElementById("clearBtn").style.display = "none";
+
+      let name = document.getElementById("name").value.trim();
+      let email = document.getElementById("email").value.trim();
+      let age = document.getElementById("age").value.trim();
+      let password = document.getElementById("password").value;
+      let isValid = true;
+
+      // Validate Name
+      if (name === "") {
+        document.getElementById("nameError").innerText = "Name is required";
+        isValid = false;
+      }
+
+      // Validate Email
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (email === "") {
+        document.getElementById("emailError").innerText = "Email is required";
+        isValid = false;
+      } else if (!emailPattern.test(email)) {
+        document.getElementById("emailError").innerText = "Enter a valid email";
+        isValid = false;
+      }
+
+      // Validate Age
+      if (age === "" || age <= 0) {
+        document.getElementById("ageError").innerText = "Enter a valid age";
+        isValid = false;
+      }
+
+      // Validate Password (not saved to localStorage)
+      if (password === "") {
+        document.getElementById("passwordError").innerText = "Password is required";
+        isValid = false;
+      } else if (password.length < 6) {
+        document.getElementById("passwordError").innerText = "Password must be at least 6 characters";
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      // Retrieve existing users
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+      // Check duplicate email
+      let exists = users.some(user => user.email.toLowerCase() === email.toLowerCase());
+      if (exists) {
+        document.getElementById("userError").innerText = "User already registered";
+        document.getElementById("clearBtn").style.display = "inline";
+        showUsers();
+        return;
+      }
+
+      // Save user without password
+      users.push({ name, email, age });
+      localStorage.setItem("users", JSON.stringify(users));
+
+      alert("Form submitted successfully!");
+      document.getElementById("regForm").reset();
+      showUsers();
+    });
+
+    // Clear all stored users
+    function clearUsers() {
+      localStorage.removeItem("users");
+      document.getElementById("userError").innerText = "";
+      document.getElementById("clearBtn").style.display = "none";
+      showUsers();
+    }
+
+    // Show saved users when page loads
+    showUsers();
+  </script>
+
+</body>
+</html>
